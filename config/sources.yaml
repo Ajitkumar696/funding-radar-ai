@@ -1,0 +1,50 @@
+
+sources:
+  - name: ANRF
+    full_name: Anusandhan National Research Foundation
+    url: https://anrf.gov.in/
+    category: research
+    country: India
+    enabled: true
+
+  - name: DST
+    full_name: Department of Science and Technology
+    url: https://dst.gov.in/
+    category: research
+    country: India
+    enabled: true
+
+  - name: BIRAC
+    full_name: Biotechnology Industry Research Assistance Council
+    url: https://birac.nic.in/
+    category: biotechnology
+    country: India
+    enabled: true
+
+  - name: DBT
+    full_name: Department of Biotechnology
+    url: https://dbtepromis.nic.in/
+    category: biotechnology
+    country: India
+    enabled: true
+
+  - name: ICAR
+    full_name: Indian Council of Agricultural Research
+    url: https://icar.org.in/
+    category: agriculture
+    country: India
+    enabled: true
+
+  - name: CSIR
+    full_name: Council of Scientific and Industrial Research
+    url: https://www.csir.res.in/
+    category: science
+    country: India
+    enabled: true
+
+  - name: MeitY
+    full_name: Ministry of Electronics and Information Technology
+    url: https://www.meity.gov.in/
+    category: technology
+    country: India
+    enabled: true

@@ -1,0 +1,98 @@
+# Local credentials and databases
+.env
+*.db
+*.db-shm
+*.db-wal
+
+# Python environments and generated caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime artifacts
+data/pipeline_runs/
+data/scraped_candidates.json
+data/logs/
+**/.funding_radar_locks/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# SQLite databases and backups
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bak
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local generated artifacts
+.coverage
+htmlcov/
+
+# Database files and backups
+*.db*
+*.sqlite*
+*.sqlite3*
+
+# Code backups
+*.backup*
+*.bak*
+*.old
+*.orig
+
+# Backup folders
+backups/
+backup_*/
+
+# Generated reports and runtime data
+data/
+before.json
+after.json
+*.log
+*_diagnostic.txt
+diag_*.txt
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local environment
+.env
+.venv/
+
+# Local diagnostics
+diag_ssl.py
+run_diagnostics.ps1
+dbt_*_diagnostic.txt
+
+# Generated ML datasets (keep dataset source code and README)
+ml/dataset/*.csv
+

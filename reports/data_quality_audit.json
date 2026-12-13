@@ -1,0 +1,113 @@
+{
+  "title": "Funding Radar AI overall data quality audit",
+  "audit_date": "2026-12-06",
+  "database_scope": {
+    "database": "funding_radar.db (read-only audit)",
+    "existing_opportunities": 6,
+    "historical_events_preserved": 7,
+    "historical_notification_deliveries": 2,
+    "production_database_modified": false,
+    "source_data_deleted": false
+  },
+  "batches_reviewed": [
+    "Phase 7.4 national provider reports and Phase 7.4.1 quality audit",
+    "Phase 7.5 state provider report and Phase 7.5.1 Batch 2 discovery report",
+    "Phase 7.6 international discovery and execution reports",
+    "Phase 7.7 cross-provider quality reports"
+  ],
+  "classification_counts": {
+    "individual_opportunity": 1,
+    "programme_page": 3,
+    "listing_page": 1,
+    "homepage": 1,
+    "guidance_page": 0,
+    "irrelevant": 0,
+    "manual_review": 0,
+    "total": 6
+  },
+  "provider_counts": {
+    "IN-NAT-ANRF": {"provider_name": "Anusandhan National Research Foundation", "records": 1, "classifications": {"homepage": 1}, "review_required": 1},
+    "IN-NAT-DST": {"provider_name": "Department of Science and Technology", "records": 0, "classifications": {}, "review_required": 0},
+    "IN-NAT-BIRAC": {"provider_name": "Biotechnology Industry Research Assistance Council", "records": 1, "classifications": {"programme_page": 1}, "review_required": 1},
+    "IN-NAT-DBT": {"provider_name": "Department of Biotechnology", "records": 0, "classifications": {}, "review_required": 0},
+    "IN-NAT-ICAR": {"provider_name": "Indian Council of Agricultural Research", "records": 0, "classifications": {}, "review_required": 0},
+    "IN-NAT-CSIR": {"provider_name": "Council of Scientific and Industrial Research", "records": 2, "classifications": {"listing_page": 1, "individual_opportunity": 1}, "review_required": 2},
+    "IN-NAT-MEITY": {"provider_name": "Ministry of Electronics and Information Technology", "records": 0, "classifications": {}, "review_required": 0},
+    "IN-KL-KSUM": {"provider_name": "Kerala Startup Mission", "records": 2, "classifications": {"programme_page": 2}, "review_required": 2},
+    "IN-OD-STARTUP-ODISHA": {"provider_name": "Startup Odisha", "records": 0, "classifications": {}, "review_required": 0},
+    "IN-MH-MSINS": {"provider_name": "Maharashtra State Innovation Society", "records": 0, "classifications": {}, "review_required": 0},
+    "US-NSF": {"provider_name": "U.S. National Science Foundation", "records": 0, "classifications": {}, "review_required": 0},
+    "US-NIH": {"provider_name": "U.S. National Institutes of Health", "records": 0, "classifications": {}, "review_required": 0},
+    "UK-UKRI": {"provider_name": "UK Research and Innovation", "records": 0, "classifications": {}, "review_required": 0},
+    "EU-EC-RESEARCH": {"provider_name": "European Commission Research and Innovation", "records": 0, "classifications": {}, "review_required": 0},
+    "JP-JSPS": {"provider_name": "Japan Society for the Promotion of Science", "records": 0, "classifications": {}, "review_required": 0},
+    "GB-WELLCOME": {"provider_name": "Wellcome", "records": 0, "classifications": {}, "review_required": 0}
+  },
+  "confirmed_individual_calls": 1,
+  "usable_verified_individual_calls": 0,
+  "duplicates": {
+    "duplicate_groups": 1,
+    "extra_duplicate_records": 1,
+    "groups": [
+      {"record_ids": [2, 4], "canonical_opportunity_identity": "IN-NAT-CSIR:call for proposals on india eu ttc call for recycling of ev batteries", "listing_url": "https://www.csir.res.in/en/news-call-for-proposals-announcements?page=1", "detail_url": "https://www.csir.res.in/en/News/Call-for-proposals/Announcements/call-proposals-india-eu-ttc-call-recycling-ev-batteries-last", "handling": "Retained both historic rows and events; identified as a listing/detail duplicate for review. No deletion or merge was performed."}
+    ]
+  },
+  "expired_calls": {
+    "confirmed_from_historical_deadline_evidence": 1,
+    "records": [{"record_id": 4, "deadline_in_phase741_audit": "2026-09-15", "current_opportunity_deadline": null, "assessment": "The captured deadline is past as of the audit date; the canonical detail record has no persisted deadline or current status, so it requires refresh/review."}],
+    "additional_past_dates_on_non_call_pages": [{"record_id": 1, "date": "2026-12-02", "page_classification": "homepage", "stored_lifecycle_status": "open", "assessment": "Stored state conflicts with the dated homepage text as of 2026-12-06."}, {"record_id": 2, "date": "2026-09-15", "page_classification": "listing_page", "assessment": "Listing date is past; not counted as a confirmed individual call deadline."}]
+  },
+  "field_completeness": {
+    "provider_id_and_official_url": {"complete": 6, "total": 6},
+    "title_present": {"complete": 6, "total": 6},
+    "title_quote_present": {"complete": 5, "total": 6},
+    "funding_amount_structured_with_evidence": {"complete": 0, "total": 6},
+    "eligibility_value_with_evidence": {"complete": 0, "total": 6},
+    "opening_date_with_evidence": {"complete": 0, "total": 6},
+    "deadline_with_current_evidence_url": {"complete": 0, "total": 6},
+    "status_with_evidence": {"complete": 1, "total": 6},
+    "verified_provider_record": {"complete": 0, "total": 6},
+    "verified_programme_mapping": {"complete": 0, "total": 6},
+    "contradictions_or_review_flags": 6
+  },
+  "record_findings": [
+    {"record_id": 1, "provider_id": "IN-NAT-ANRF", "classification": "homepage", "title": "Prime Minister Early Career Research Grant", "issues": ["homepage stored as an opportunity", "title quote absent", "homepage text has a 2026-12-02 deadline but stored lifecycle says open on 2026-12-06", "status/deadline evidence URL metadata absent"], "effective_notification_eligible": false},
+    {"record_id": 2, "provider_id": "IN-NAT-CSIR", "classification": "listing_page", "title": "Call For Proposals on India-EU TTC Call for RECYCLING OF EV BATTERIES", "issues": ["listing entry duplicates detail record 4 by canonical identity", "old listing deadline 2026-09-15", "not a call detail page"], "effective_notification_eligible": false},
+    {"record_id": 3, "provider_id": "IN-NAT-BIRAC", "classification": "programme_page", "title": "Biotechnology Ignition Grant Scheme (BIG)", "issues": ["programme description, not an individual call", "programme amount exists only in narrative/historical audit and is not a verified structured call field", "eligibility and current window unverified"], "effective_notification_eligible": false},
+    {"record_id": 4, "provider_id": "IN-NAT-CSIR", "classification": "individual_opportunity", "title": "Call For Proposals on India-EU TTC Call for RECYCLING OF EV BATTERIES", "issues": ["historical audit deadline 2026-09-15 is past but canonical record deadline is empty", "eligibility, funding amount and current status missing", "metadata marks notification eligible although verification is unverified and programme is unmapped", "duplicate listing/detail identity with record 2"], "effective_notification_eligible": false},
+    {"record_id": 5, "provider_id": "IN-KL-KSUM", "classification": "programme_page", "title": "Productisation Grant", "issues": ["programme page, not dated call", "page summary mentions up to 7 Lakhs but structured amount is empty", "eligibility evidence URL is present without an eligibility value", "current deadline/status absent"], "effective_notification_eligible": false},
+    {"record_id": 6, "provider_id": "IN-KL-KSUM", "classification": "programme_page", "title": "Women/ Transgender", "issues": ["programme variant page with weak title evidence", "eligibility evidence URL is present without eligibility value", "amount, deadline and current status absent"], "effective_notification_eligible": false}
+  ],
+  "notification_eligibility": {
+    "metadata_eligible_flags": 1,
+    "effective_eligible_records": 0,
+    "reason": "No opportunity is independently verified and none has a verified fr_programme mapping. The one stored eligible flag (record 4) is insufficient and must remain non-notifiable under the verified individual-call gate."
+  },
+  "historical_access_failures": [
+    {"provider_id": "IN-NAT-DBT", "failure": "robots.txt request ConnectionError", "access_restriction_respected": true},
+    {"provider_id": "IN-NAT-ICAR", "failure": "robots.txt HTTP 403", "access_restriction_respected": true},
+    {"provider_id": "IN-OD-STARTUP-ODISHA", "failure": "robots.txt TLS/SSL error", "access_restriction_respected": true},
+    {"provider_id": "US-NIH", "failure": "robots.txt HTTP 403 at grants.nih.gov", "access_restriction_respected": true},
+    {"provider_id": "GB-WELLCOME", "failure": "linked guidance URL returned HTTP 404 in Phase 7.6", "access_restriction_respected": true}
+  ],
+  "historical_groq_accounting": {
+    "phase76_failed_requests": 2,
+    "phase76_reported_token_counts": {"prompt": 0, "completion": 0},
+    "usage_metadata_interpretation": "Unavailable, not confirmed zero: the HTTP 400 error responses did not contain usage metadata.",
+    "phase77_run_groq_requests": 0
+  },
+  "database_copy_migration_test": {
+    "copy_of_actual_database": true,
+    "production_database_modified": false,
+    "source_non_fr_schema_and_rows_unchanged": true,
+    "copy_non_fr_schema_and_rows_unchanged": true,
+    "migration_idempotent_after_two_applications": true,
+    "integrity_check": "ok",
+    "existing_opportunities": 6,
+    "existing_events": 7,
+    "existing_notification_deliveries": 2,
+    "new_additive_tables": ["fr_call_state", "fr_evidence", "fr_llm_usage", "fr_programme", "fr_review_queue"]
+  },
+  "scheduler_gap": "No scheduler exists in the current project. Later deployment should invoke the existing bounded collection and lifecycle-recheck entry points from one existing deployment scheduler, with non-overlapping runs and operator-configured cadence; do not add a second app or database.",
+  "tests": {"focused_adapter_notification_dashboard": "64 passed", "focused_dashboard": "4 passed", "full_suite": {"passed": 119, "failed": 0, "skipped": 0, "subtests_passed": 3}}
+}
