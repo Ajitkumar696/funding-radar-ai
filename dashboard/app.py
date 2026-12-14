@@ -21,6 +21,7 @@ from services import tls as _tls
 
 from radar_patch import pipeline as v22_pipeline
 from services.change_tracker import ChangeTracker
+from services.registry_discovery import registered_providers
 from storage.database import DEFAULT_DB_PATH, connect, table_exists
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=True)
@@ -188,6 +189,101 @@ def pipeline_monitoring():
             "run_diagnostics": _sanitize_monitoring_value(diagnostics),
             "notification_status": "unknown" if delivery_counts is None else ("pending" if any(delivery_counts.values()) else "clear"),
             "notification_deliveries": delivery_counts}
+
+
+def _provider_health_status(health, now=None):
+    """Classify a persisted provider failure using its UTC retry time."""
+    if not health:
+        return "no recorded failure"
+
+    retry_after = health.get("retry_after")
+    if not retry_after:
+        return "retry time unavailable"
+
+    try:
+        retry_time = datetime.fromisoformat(
+            str(retry_after).replace("Z", "+00:00")
+        )
+        if retry_time.tzinfo is None:
+            retry_time = retry_time.replace(tzinfo=timezone.utc)
+
+        current_time = now or datetime.now(timezone.utc)
+        if current_time.tzinfo is None:
+            current_time = current_time.replace(tzinfo=timezone.utc)
+
+        return "cooldown" if retry_time > current_time else "retry due"
+    except (TypeError, ValueError, OverflowError):
+        return "retry time unavailable"
+
+
+@app.get("/api/provider-status")
+def provider_status():
+    """Combine the configured provider directory with persisted Neon status."""
+    providers = registered_providers()
+
+    with closing(connect(DB_PATH)) as con:
+        health_by_id = {}
+        if _has_table(con, "provider_health"):
+            rows = con.execute("""
+                SELECT provider_id, origin, failure_class, last_error,
+                       failed_at, retry_after, consecutive_failures
+                FROM provider_health
+            """).fetchall()
+            health_by_id = {
+                str(row["provider_id"]): dict(row)
+                for row in rows
+            }
+
+        reviews_by_provider = {}
+        if _has_table(con, "fr_review_queue"):
+            rows = con.execute("""
+                SELECT provider, COUNT(*) AS review_count
+                FROM fr_review_queue
+                GROUP BY provider
+            """).fetchall()
+            reviews_by_provider = {
+                str(row["provider"]): int(row["review_count"] or 0)
+                for row in rows if row["provider"] is not None
+            }
+
+        notices_by_provider = {}
+        if _has_table(con, "fr_provider_notice"):
+            rows = con.execute("""
+                SELECT notice_key, provider_id, title,
+                       notice_start_date, notice_end_date,
+                       attachment_url, source_page_url, review_status
+                FROM fr_provider_notice
+                ORDER BY last_seen_at DESC
+            """).fetchall()
+            for row in rows:
+                item = dict(row)
+                notices_by_provider.setdefault(
+                    str(item["provider_id"]), []
+                ).append(item)
+
+    result = []
+    for provider in providers:
+        provider_id = str(provider.get("provider_id") or "")
+        if not provider_id:
+            continue
+
+        health = health_by_id.get(provider_id)
+        result.append({
+            "provider_id": provider_id,
+            "name": provider.get("name") or provider.get("provider_name") or provider_id,
+            "url": provider.get("url"),
+            "batch": provider.get("batch"),
+            "scraper_name": provider.get("scraper_name"),
+            "health": health,
+            "health_status": _provider_health_status(health),
+            "review_count": reviews_by_provider.get(provider_id, 0),
+            "notices": notices_by_provider.get(provider_id, []),
+        })
+
+    return {
+        "provider_count": len(result),
+        "providers": result,
+    }
 
 
 @app.get("/api/monitoring")
@@ -710,7 +806,11 @@ def analytics():
             review_urls.update(row[0] for row in con.execute("SELECT url FROM fr_review_queue"))
 
     categories: dict[str, int] = {}
-    providers: dict[str, int] = {}
+    providers: dict[str, int] = {
+        str(item["provider_id"]): 0
+        for item in registered_providers()
+        if item.get("provider_id")
+    }
     verification: dict[str, int] = {}
     deadlines = {key: 0 for key in ("upcoming", "expired", "no_deadline", "unknown")}
     statuses: dict[str, int] = {}
@@ -758,44 +858,111 @@ def analytics():
 
 @app.get("/api/review-queue")
 def review_queue(limit: int = Query(100, ge=1, le=500)):
+    """Return one review item per URL while preserving every review reason."""
     ChangeTracker(DB_PATH)
+
     with closing(connect(DB_PATH)) as con:
         if not _has_table(con, "fr_review_queue"):
             return []
-        rows = con.execute("""SELECT q.url,q.reason,q.provider,q.created_at,
-                o.id AS opportunity_id,o.title,o.official_source_url
-            FROM fr_review_queue q LEFT JOIN opportunities o
-              ON o.official_source_url=q.url
-              OR EXISTS (SELECT 1 FROM opportunity_registry_metadata m
-                         WHERE m.opportunity_id=o.id AND m.official_detail_url=q.url)
-            ORDER BY q.created_at DESC,q.url LIMIT ?""", (limit,)).fetchall()
-        results = [dict(row) for row in rows]
-        if _has_table(con, "fr_call_state"):
-            supplemental = con.execute("""SELECT o.id AS opportunity_id,o.title,o.official_source_url,
-                    COALESCE(m.source_provider_id,a.provider) AS provider,
-                    COALESCE(m.deduplication_review_reason,'adapter_needs_review') AS reason,
-                    a.needs_review
-                FROM opportunities o JOIN opportunity_registry_metadata m ON m.opportunity_id=o.id
-                LEFT JOIN fr_call_state a ON a.opportunity_key=o.official_source_url
-                WHERE COALESCE(a.needs_review,0)=1 OR COALESCE(m.deduplication_review,0)=1
-                ORDER BY o.id DESC LIMIT ?""", (limit,)).fetchall()
-            existing = {row.get("official_source_url") or row.get("url") for row in results}
-            for item in supplemental:
-                item = dict(item)
-                if item["official_source_url"] in existing:
-                    continue
-                results.append({"url": item["official_source_url"], "reason": item["reason"],
-                                "provider": item["provider"], "created_at": None,
-                                "opportunity_id": item["opportunity_id"], "title": item["title"],
-                                "official_source_url": item["official_source_url"], "needs_review": True})
-                existing.add(item["official_source_url"])
-            for row in results:
-                row["needs_review"] = True
-        else:
-            for row in results:
-                row["needs_review"] = True
-        return results
 
+        rows = con.execute("""
+            SELECT q.url, q.reason, q.provider, q.created_at,
+                   o.id AS opportunity_id, o.title, o.official_source_url
+            FROM fr_review_queue q
+            LEFT JOIN opportunities o
+              ON o.official_source_url = q.url
+              OR EXISTS (
+                  SELECT 1
+                  FROM opportunity_registry_metadata m
+                  WHERE m.opportunity_id = o.id
+                    AND m.official_detail_url = q.url
+              )
+            ORDER BY q.created_at DESC, q.url
+        """).fetchall()
+
+        grouped = {}
+
+        def merge_item(item):
+            url = item.get("url") or item.get("official_source_url")
+            if not url:
+                return
+
+            group = grouped.setdefault(url, {
+                "url": url,
+                "reason": "",
+                "reasons": [],
+                "provider": "",
+                "providers": [],
+                "created_at": None,
+                "opportunity_id": None,
+                "title": None,
+                "official_source_url": None,
+                "needs_review": True,
+            })
+
+            reason = item.get("reason")
+            if reason and reason not in group["reasons"]:
+                group["reasons"].append(reason)
+
+            provider = item.get("provider")
+            if provider and provider not in group["providers"]:
+                group["providers"].append(provider)
+
+            created_at = item.get("created_at")
+            if created_at and (
+                not group["created_at"]
+                or str(created_at) > str(group["created_at"])
+            ):
+                group["created_at"] = created_at
+
+            for field in ("opportunity_id", "title", "official_source_url"):
+                if not group[field] and item.get(field) is not None:
+                    group[field] = item[field]
+
+        for row in rows:
+            merge_item(dict(row))
+
+        if _has_table(con, "fr_call_state"):
+            supplemental = con.execute("""
+                SELECT o.id AS opportunity_id, o.title,
+                       o.official_source_url,
+                       COALESCE(m.source_provider_id, a.provider) AS provider,
+                       COALESCE(
+                           m.deduplication_review_reason,
+                           'adapter_needs_review'
+                       ) AS reason,
+                       a.needs_review
+                FROM opportunities o
+                JOIN opportunity_registry_metadata m
+                  ON m.opportunity_id = o.id
+                LEFT JOIN fr_call_state a
+                  ON a.opportunity_key = o.official_source_url
+                WHERE COALESCE(a.needs_review, 0) = 1
+                   OR COALESCE(m.deduplication_review, 0) = 1
+                ORDER BY o.id DESC
+                LIMIT ?
+            """, (limit,)).fetchall()
+
+            for row in supplemental:
+                item = dict(row)
+                item["url"] = item.get("official_source_url")
+                item["created_at"] = None
+                merge_item(item)
+
+    results = list(grouped.values())
+
+    for item in results:
+        item["reason"] = (
+            item["reasons"][0] if item["reasons"] else ""
+        )
+        item["combined_reason"] = "; ".join(item["reasons"])
+        item["provider"] = ", ".join(item["providers"])
+
+    results.sort(
+        key=lambda item: str(item.get("created_at") or ""),
+        reverse=True,
+    )
+    return results[:limit]
 
 @app.get("/api/estimated-windows")
 def estimated_windows():

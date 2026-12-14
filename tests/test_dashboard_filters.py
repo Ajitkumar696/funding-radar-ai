@@ -2,7 +2,7 @@
 import hashlib
 import json
 from contextlib import closing
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 from fastapi import Response
@@ -187,7 +187,13 @@ def test_analytics_uses_database_counts_and_existing_eligibility_gates(tmp_path,
     assert result["open_opportunities"] == 1
     assert result["review_items"] == 3
     assert result["categories"] == {"fellowships": 1, "grants": 2, "startup_funding": 1}
-    assert result["providers"] == {"fixture-provider": 4}
+    assert result["providers"]["fixture-provider"] == 4
+    assert len(result["providers"]) >= 16
+    assert all(
+        count == 0
+        for provider, count in result["providers"].items()
+        if provider != "fixture-provider"
+    )
     assert result["deadlines"] == {"upcoming": 1, "expired": 1, "no_deadline": 2, "unknown": 0}
 
 
@@ -197,7 +203,7 @@ def test_professional_dashboard_has_accessible_responsive_data_views(tmp_path, m
     for marker in (
         'aria-label="Dashboard navigation"', 'aria-labelledby="overview-title"',
         "<table>", "Verification status", "Clear filters", "safeHref(value)",
-        "@media(max-width:760px)", "Records by provider", "Pipeline execution",
+        "@media(max-width:760px)", "Opportunity records by provider", "Pipeline execution",
         "No verified individual funding calls.", "No opportunities require manual review.",
         "No estimated windows available.",
     ):
@@ -221,3 +227,26 @@ def test_search_and_filter_requests_do_not_modify_database_rows(tmp_path, monkey
     query(search="North", category="grants", verification="verified", deadline="upcoming")
     dashboard.opportunity_filter_options()
     assert snapshot() == before
+
+@pytest.mark.parametrize(("retry_after", "now", "expected"), [
+    ("2026-12-15T06:56:02Z", "2026-12-14T09:54:15+00:00", "cooldown"),
+    ("2026-12-14T06:32:00Z", "2026-12-14T09:54:15+00:00", "retry due"),
+    ("2026-12-14T09:54:15Z", "2026-12-14T09:54:15+00:00", "retry due"),
+    ("invalid-date", "2026-12-14T09:54:15+00:00", "retry time unavailable"),
+    (None, "2026-12-14T09:54:15+00:00", "retry time unavailable"),
+])
+def test_provider_health_status_classifies_retry_time(retry_after, now, expected):
+    health = {"retry_after": retry_after}
+    current = datetime.fromisoformat(now)
+    assert dashboard._provider_health_status(health, current) == expected
+
+
+def test_provider_health_status_handles_missing_health():
+    assert dashboard._provider_health_status(None) == "no recorded failure"
+
+
+def test_provider_health_status_treats_naive_timestamps_as_utc():
+    health = {"retry_after": "2026-12-15T06:56:02"}
+    current = datetime(2026, 12, 14, 9, 54, 15)
+    assert dashboard._provider_health_status(health, current) == "cooldown"
+
