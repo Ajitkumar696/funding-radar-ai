@@ -174,6 +174,48 @@ def process_candidate(con, tracker: ChangeTracker, provider: dict[str, Any],
                        provider.get("provider_id"))
         return result
 
+    # DBT's official announcements listing is authoritative for its
+    # explicitly labelled closing date and status. Preserve that evidence
+    # instead of relying on extraction from the attached PDF.
+    dbt_listing_trusted = False
+    dbt_date_evidence = None
+    dbt_status_evidence = None
+
+    if provider.get("provider_id") == "IN-NAT-DBT":
+        listing_url = str(candidate.get("source_page_url") or "")
+        listing_text = str(candidate.get("source_text") or "")
+        dbt_listing_trusted = _approved_provider_source(provider, listing_url)
+
+        if dbt_listing_trusted:
+            quote = str(candidate.get("date_evidence") or "").strip()
+            raw_deadline = candidate.get("deadline")
+            if quote and quote in listing_text and raw_deadline:
+                try:
+                    parsed_deadline = date.fromisoformat(str(raw_deadline)).isoformat()
+                except ValueError:
+                    parsed_deadline = None
+                if parsed_deadline:
+                    dbt_date_evidence = quote
+                    result["effective_deadline"] = parsed_deadline
+                    result["effective_deadline_quote"] = quote
+
+            quote = str(candidate.get("status_evidence") or "").strip()
+            listed_status = candidate.get("status")
+            if (
+                quote
+                and quote in listing_text
+                and listed_status in {"open", "closed", "withdrawn"}
+            ):
+                dbt_status_evidence = quote
+                result["status"] = listed_status
+                result["status_reason"] = "explicit status from official DBT announcements listing"
+
+            if dbt_status_evidence:
+                result["notify_ok"] = (
+                    result["status"] == "open"
+                    and not result.get("needs_review")
+                )
+
     verified, verification_reason = deterministic_verification(
         provider, canonical, result.get("title", ""), result.get("title_quote"),
         candidate.get("source_text", ""), result.get("page_kind", ""), result.get("agency"),
@@ -181,7 +223,11 @@ def process_candidate(con, tracker: ChangeTracker, provider: dict[str, Any],
 
     status = result.get("status")
     tracker_status = status if status in {"open", "closed", "withdrawn"} else "unknown"
-    status_evidence = _status_evidence(result, candidate.get("source_text", ""))
+    status_evidence = (
+        dbt_status_evidence
+        if dbt_status_evidence
+        else _status_evidence(result, candidate.get("source_text", ""))
+    )
     if tracker_status == "unknown" or not status_evidence:
         tracker_status, status_evidence = "unknown", None
     deadline = result.get("effective_deadline") if result.get("effective_deadline_quote") else None
@@ -217,9 +263,17 @@ def process_candidate(con, tracker: ChangeTracker, provider: dict[str, Any],
         "date_evidence": result.get("effective_deadline_quote") if deadline else None,
         "status_evidence": status_evidence,
         "title_evidence_url": canonical,
-        "deadline_evidence_url": canonical if deadline else None,
+        "deadline_evidence_url": (
+            candidate.get("source_page_url")
+            if dbt_listing_trusted and dbt_date_evidence and deadline
+            else canonical if deadline else None
+        ),
         "eligibility_evidence_url": canonical if result.get("eligibility") else None,
-        "status_evidence_url": canonical if status_evidence else None,
+        "status_evidence_url": (
+            candidate.get("source_page_url")
+            if dbt_listing_trusted and dbt_status_evidence
+            else canonical if status_evidence else None
+        ),
         "funding_amount_evidence_url": canonical if result.get("amount_text") else None,
         "funding_amount": result.get("amount_text"),
         "funding_amount_evidence": result.get("amount_text_quote"),

@@ -1,4 +1,4 @@
-"""Read-only dashboard/API for existing Funding Radar and V2.2 data."""
+﻿"""Read-only dashboard/API for existing Funding Radar and V2.2 data."""
 from __future__ import annotations
 
 import os
@@ -17,11 +17,13 @@ from fastapi import FastAPI, HTTPException, Query, Response, BackgroundTasks, He
 from fastapi.responses import HTMLResponse
 from dotenv import load_dotenv
 
+from services import tls as _tls
+
 from radar_patch import pipeline as v22_pipeline
 from services.change_tracker import ChangeTracker
 from storage.database import DEFAULT_DB_PATH, connect, table_exists
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=True)
 
 app = FastAPI(title="Funding Radar AI", version="0.2.2")
 DB_PATH = os.getenv("FUNDING_RADAR_DB") or str(DEFAULT_DB_PATH)

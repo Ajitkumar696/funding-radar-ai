@@ -1,211 +1,284 @@
-﻿registry_version: 1
-scope_note: >-
-  Curated provider directory, not an exhaustive catalogue. A provider entry does not
-  assert that any individual programme or call is currently open. Check the linked
-  official funding page for current terms and call status.
+registry_version: 1
+scope_note: Curated provider directory, not an exhaustive catalogue. A provider entry
+  does not assert that any individual programme or call is currently open. Check the
+  linked official funding page for current terms and call status.
 groups:
   india_national:
-    - provider_id: IN-NAT-ANRF
-      provider_name: Anusandhan National Research Foundation
-      country: India
-      state: null
-      provider_type: national research funding foundation
-      official_homepage: https://anrf.gov.in/
-      official_funding_page: https://anrf.gov.in/
-      discovery_method: Official ANRF Funding Opportunities section; calls, active calls, upcoming calls and archive.
-      supported_funding_types: [grants, fellowships, research_collaboration]
-      eligibility_geography: India-wide; eligibility varies by call
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: >-
-        Official homepage and its Funding Opportunities section were checked. Registry
-        entry is the provider only; each call's live status must be checked separately.
-    - provider_id: IN-NAT-DST
-      provider_name: Department of Science and Technology
-      country: India
-      state: null
-      provider_type: central government department
-      official_homepage: https://dst.gov.in/
-      official_funding_page: https://www.dst.gov.in/offerings/call-for-proposals?page=1
-      discovery_method: Official Call for Proposals listing and scheme pages.
-      supported_funding_types: [grants, fellowships, research_collaboration]
-      eligibility_geography: India-wide; some calls require international collaborators
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: Official DST funding listing and call pages were checked; eligibility is call-specific.
-    - provider_id: IN-NAT-BIRAC
-      provider_name: Biotechnology Industry Research Assistance Council
-      country: India
-      state: null
-      provider_type: central public sector research and innovation agency
-      official_homepage: https://birac.nic.in/
-      official_funding_page: https://www.birac.nic.in/cfp.php
-      discovery_method: Official Call For Proposal listing; follow individual call detail links.
-      supported_funding_types: [grants, fellowships, startup_funding, equity]
-      eligibility_geography: India-wide; eligibility varies by programme and applicant type
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: >-
-        Official homepage and call listing were checked. BIRAC lists grants, fellowships,
-        startup support and equity-related programmes; this does not imply an active call.
-    - provider_id: IN-NAT-DBT
-      provider_name: Department of Biotechnology
-      country: India
-      state: null
-      provider_type: central government department
-      official_homepage: https://dbtindia.gov.in/
-      official_funding_page: https://dbtepromis.nic.in/AllAnnouncementsDetails.aspx
-      discovery_method: Official DBT eProMIS announcements and calls listing; follow individual call documents and verify dates and status.
-      supported_funding_types: [grants, fellowships, research_collaboration]
-      eligibility_geography: India-wide; eligibility varies by call
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: Official DBT funding guidance was checked; use the department's current announcements for calls.
-    - provider_id: IN-NAT-ICAR
-      provider_name: Indian Council of Agricultural Research
-      country: India
-      state: null
-      provider_type: national agricultural research council
-      official_homepage: https://icar.org.in/
-      official_funding_page: https://icar.org.in/en/circulars-data
-      discovery_method: Official ICAR circulars and call-for-proposals listing; verify each individual notice and its application dates.
-      supported_funding_types: [grants, research_collaboration]
-      eligibility_geography: India-wide; eligible institutions and subject areas vary
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: Official ICAR research proposal announcement checked; historical notices are not active opportunities.
-    - provider_id: IN-NAT-CSIR
-      provider_name: Council of Scientific and Industrial Research
-      country: India
-      state: null
-      provider_type: national research council
-      official_homepage: https://www.csir.res.in/
-      official_funding_page: https://www.csir.res.in/en/news-call-for-proposals-announcements?page=1
-      discovery_method: Official Call for proposals/Announcements listing and programme-specific call pages.
-      supported_funding_types: [grants, fellowships, research_collaboration]
-      eligibility_geography: India-wide; some calls require international partners
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: Official CSIR call listing checked; individual calls can be historical or closed.
-    - provider_id: IN-NAT-MEITY
-      provider_name: Ministry of Electronics and Information Technology
-      country: India
-      state: null
-      provider_type: central government ministry
-      official_homepage: https://www.meity.gov.in/
-      official_funding_page: https://www.meity.gov.in/offerings
-      discovery_method: Official schemes and services pages; use the call-specific notice or official UPMS listing where applicable.
-      supported_funding_types: [grants, fellowships, startup_funding]
-      eligibility_geography: India-wide; varies by scheme and applicant class
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: Official schemes listing checked; schemes may provide incentives or training rather than research grants.
-
+  - provider_id: IN-NAT-ANRF
+    provider_name: Anusandhan National Research Foundation
+    country: India
+    state: null
+    provider_type: national research funding foundation
+    official_homepage: https://anrf.gov.in/
+    official_funding_page: https://anrf.gov.in/
+    discovery_method: Official ANRF Funding Opportunities section; calls, active calls,
+      upcoming calls and archive.
+    supported_funding_types:
+    - grants
+    - fellowships
+    - research_collaboration
+    eligibility_geography: India-wide; eligibility varies by call
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official homepage and its Funding Opportunities section were checked. Registry
+      entry is the provider only; each call's live status must be checked separately.
+  - provider_id: IN-NAT-DST
+    provider_name: Department of Science and Technology
+    country: India
+    state: null
+    provider_type: central government department
+    official_homepage: https://dst.gov.in/
+    official_funding_page: https://www.dst.gov.in/offerings/call-for-proposals?page=1
+    discovery_method: Official Call for Proposals listing and scheme pages.
+    supported_funding_types:
+    - grants
+    - fellowships
+    - research_collaboration
+    eligibility_geography: India-wide; some calls require international collaborators
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official DST funding listing and call pages were checked; eligibility is
+      call-specific.
+  - provider_id: IN-NAT-BIRAC
+    provider_name: Biotechnology Industry Research Assistance Council
+    country: India
+    state: null
+    provider_type: central public sector research and innovation agency
+    official_homepage: https://birac.nic.in/
+    official_funding_page: https://www.birac.nic.in/cfp.php
+    discovery_method: Official Call For Proposal listing; follow individual call detail
+      links.
+    supported_funding_types:
+    - grants
+    - fellowships
+    - startup_funding
+    - equity
+    eligibility_geography: India-wide; eligibility varies by programme and applicant
+      type
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official homepage and call listing were checked. BIRAC lists grants, fellowships,
+      startup support and equity-related programmes; this does not imply an active
+      call.
+  - provider_id: IN-NAT-DBT
+    provider_name: Department of Biotechnology
+    country: India
+    state: null
+    provider_type: central government department
+    official_homepage: https://dbtindia.gov.in/
+    official_funding_page: https://dbtepromis.nic.in/AllAnnouncementsDetails.aspx
+    discovery_method: Official DBT eProMIS announcements and calls listing; follow
+      individual call documents and verify dates and status.
+    supported_funding_types:
+    - grants
+    - fellowships
+    - research_collaboration
+    eligibility_geography: India-wide; eligibility varies by call
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official DBT funding guidance was checked; use the department's current
+      announcements for calls.
+  - provider_id: IN-NAT-ICAR
+    provider_name: Indian Council of Agricultural Research
+    country: India
+    state: null
+    provider_type: national agricultural research council
+    official_homepage: https://icar.org.in/
+    official_funding_page: https://www.icar.gov.in/index.php/en/national-agricultural-science-fund-nasf
+    discovery_method: ICAR National Agricultural Science Fund (NASF) programme page;
+      automated call discovery remains disabled until SSL and robots access are verified.
+      Individual calls require manual status and date verification.
+    supported_funding_types:
+    - grants
+    - research_collaboration
+    eligibility_geography: India-wide; eligible institutions and subject areas vary
+    verification_status: pending_verification
+    last_verified: null
+    notes: 'Official ICAR NASF programme reference. Automated access is currently
+      unverified: icar.org.in robots.txt returned HTTP 403 and icar.gov.in certificate
+      verification failed. Do not bypass robots or TLS checks; do not treat historical
+      project announcements as open calls.'
+  - provider_id: IN-NAT-CSIR
+    provider_name: Council of Scientific and Industrial Research
+    country: India
+    state: null
+    provider_type: national research council
+    official_homepage: https://www.csir.res.in/
+    official_funding_page: https://www.csir.res.in/en/news-call-for-proposals-announcements?page=1
+    discovery_method: Official Call for proposals/Announcements listing and programme-specific
+      call pages.
+    supported_funding_types:
+    - grants
+    - fellowships
+    - research_collaboration
+    eligibility_geography: India-wide; some calls require international partners
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official CSIR call listing checked; individual calls can be historical
+      or closed.
+  - provider_id: IN-NAT-MEITY
+    provider_name: Ministry of Electronics and Information Technology
+    country: India
+    state: null
+    provider_type: central government ministry
+    official_homepage: https://www.meity.gov.in/
+    official_funding_page: https://www.meity.gov.in/offerings
+    discovery_method: Official schemes and services pages; use the call-specific notice
+      or official UPMS listing where applicable.
+    supported_funding_types:
+    - grants
+    - fellowships
+    - startup_funding
+    eligibility_geography: India-wide; varies by scheme and applicant class
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official schemes listing checked; schemes may provide incentives or training
+      rather than research grants.
   india_state:
-    - provider_id: IN-OD-STARTUP-ODISHA
-      provider_name: Startup Odisha
-      country: India
-      state: Odisha
-      provider_type: state government startup initiative
-      official_homepage: https://startupodisha.gov.in/
-      official_funding_page: https://startupodisha.gov.in/startup-incentives/
-      discovery_method: Official Startup Odisha incentives and funding page; distinguish standing benefits from newly announced application calls.
-      supported_funding_types: [grants, startup_funding]
-      eligibility_geography: Odisha; some recognition criteria allow out-of-state registration with Odisha workforce
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: Official incentives page checked; recognition benefits are not necessarily individual funding calls.
-    - provider_id: IN-MH-MSINS
-      provider_name: Maharashtra State Innovation Society
-      country: India
-      state: Maharashtra
-      provider_type: state government innovation society
-      official_homepage: https://msins.in/
-      official_funding_page: https://msins.in/FundingPrograms
-      discovery_method: Official Funding Programs listing and state policy notices.
-      supported_funding_types: [grants, startup_funding, equity]
-      eligibility_geography: Maharashtra; scheme-specific eligibility may include wider applicant pools
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: Official society homepage and funding listing checked; verify each program's current terms.
-
+  - provider_id: IN-OD-STARTUP-ODISHA
+    provider_name: Startup Odisha
+    country: India
+    state: Odisha
+    provider_type: state government startup initiative
+    official_homepage: https://startupodisha.gov.in/
+    official_funding_page: https://startupodisha.gov.in/startup-incentives/
+    discovery_method: Official Startup Odisha incentives and funding page; distinguish
+      standing benefits from newly announced application calls.
+    supported_funding_types:
+    - grants
+    - startup_funding
+    eligibility_geography: Odisha; some recognition criteria allow out-of-state registration
+      with Odisha workforce
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official incentives page checked; recognition benefits are not necessarily
+      individual funding calls.
+  - provider_id: IN-MH-MSINS
+    provider_name: Maharashtra State Innovation Society
+    country: India
+    state: Maharashtra
+    provider_type: state government innovation society
+    official_homepage: https://msins.in/
+    official_funding_page: https://msins.in/FundingPrograms
+    discovery_method: Official Funding Programs listing and state policy notices.
+    supported_funding_types:
+    - grants
+    - startup_funding
+    - equity
+    eligibility_geography: Maharashtra; scheme-specific eligibility may include wider
+      applicant pools
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official society homepage and funding listing checked; verify each program's
+      current terms.
   international:
-    - provider_id: US-NSF
-      provider_name: U.S. National Science Foundation
-      country: United States
-      state: null
-      provider_type: federal science funding agency
-      official_homepage: https://www.nsf.gov/
-      official_funding_page: https://www.nsf.gov/funding
-      discovery_method: Official NSF Funding search and funding opportunity notices.
-      supported_funding_types: [grants, fellowships, research_collaboration]
-      eligibility_geography: Primarily United States; eligibility and international participation vary by solicitation
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: Official NSF funding page checked; applicants must confirm organization and citizenship rules per opportunity.
-    - provider_id: US-NIH
-      provider_name: U.S. National Institutes of Health
-      country: United States
-      state: null
-      provider_type: federal biomedical research funding agency
-      official_homepage: https://www.nih.gov/
-      official_funding_page: https://grants.nih.gov/funding/explore-nih-opportunities
-      discovery_method: NIH opportunity search; verify and apply through Grants.gov as directed by NIH.
-      supported_funding_types: [grants, fellowships, research_collaboration]
-      eligibility_geography: United States and eligible international organizations; varies by notice
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: Official NIH opportunity search checked; NIH identifies Grants.gov as the official NOFO source.
-    - provider_id: UK-UKRI
-      provider_name: UK Research and Innovation
-      country: United Kingdom
-      state: null
-      provider_type: national research and innovation funding body
-      official_homepage: https://www.ukri.org/
-      official_funding_page: https://www.ukri.org/apply-for-funding/
-      discovery_method: Official UKRI funding finder and opportunity pages.
-      supported_funding_types: [grants, fellowships, research_collaboration]
-      eligibility_geography: Primarily United Kingdom eligible research organizations; international eligibility varies
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: Official funding page checked; individual opportunities define eligible applicants and partners.
-    - provider_id: EU-EC-RESEARCH
-      provider_name: European Commission Research and Innovation
-      country: European Union
-      state: null
-      provider_type: supranational public research funding body
-      official_homepage: https://research-and-innovation.ec.europa.eu/
-      official_funding_page: https://research-and-innovation.ec.europa.eu/funding_en
-      discovery_method: Official research funding page and linked EU Funding & Tenders Portal.
-      supported_funding_types: [grants, fellowships, research_collaboration]
-      eligibility_geography: EU and associated countries; some calls permit international partners
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: Official Commission funding page checked; programme and country eligibility vary by call.
-    - provider_id: JP-JSPS
-      provider_name: Japan Society for the Promotion of Science
-      country: Japan
-      state: null
-      provider_type: national research funding agency
-      official_homepage: https://www.jsps.go.jp/english/index.html
-      official_funding_page: https://www.jsps.go.jp/english/e-programs/
-      discovery_method: Official JSPS programs and funding opportunities pages.
-      supported_funding_types: [grants, fellowships, research_collaboration]
-      eligibility_geography: Japan and eligible international researchers or partners, depending on programme
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: Official JSPS homepage and programs listing checked; individual program rules apply.
-    - provider_id: GB-WELLCOME
-      provider_name: Wellcome
-      country: United Kingdom
-      state: null
-      provider_type: charitable research foundation
-      official_homepage: https://wellcome.org/
-      official_funding_page: https://wellcome.org/research-funding/schemes
-      discovery_method: Official Wellcome research funding schemes directory.
-      supported_funding_types: [grants, fellowships, research_collaboration]
-      eligibility_geography: United Kingdom and eligible international institutions; varies by scheme
-      verification_status: verified
-      last_verified: '2026-12-05'
-      notes: Official funding directory checked; eligibility and application status are scheme-specific.
-
+  - provider_id: US-NSF
+    provider_name: U.S. National Science Foundation
+    country: United States
+    state: null
+    provider_type: federal science funding agency
+    official_homepage: https://www.nsf.gov/
+    official_funding_page: https://www.nsf.gov/funding
+    discovery_method: Official NSF Funding search and funding opportunity notices.
+    supported_funding_types:
+    - grants
+    - fellowships
+    - research_collaboration
+    eligibility_geography: Primarily United States; eligibility and international
+      participation vary by solicitation
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official NSF funding page checked; applicants must confirm organization
+      and citizenship rules per opportunity.
+  - provider_id: US-NIH
+    provider_name: U.S. National Institutes of Health
+    country: United States
+    state: null
+    provider_type: federal biomedical research funding agency
+    official_homepage: https://www.nih.gov/
+    official_funding_page: https://grants.nih.gov/funding/explore-nih-opportunities
+    discovery_method: NIH opportunity search; verify and apply through Grants.gov
+      as directed by NIH.
+    supported_funding_types:
+    - grants
+    - fellowships
+    - research_collaboration
+    eligibility_geography: United States and eligible international organizations;
+      varies by notice
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official NIH opportunity search checked; NIH identifies Grants.gov as the
+      official NOFO source.
+  - provider_id: UK-UKRI
+    provider_name: UK Research and Innovation
+    country: United Kingdom
+    state: null
+    provider_type: national research and innovation funding body
+    official_homepage: https://www.ukri.org/
+    official_funding_page: https://www.ukri.org/apply-for-funding/
+    discovery_method: Official UKRI funding finder and opportunity pages.
+    supported_funding_types:
+    - grants
+    - fellowships
+    - research_collaboration
+    eligibility_geography: Primarily United Kingdom eligible research organizations;
+      international eligibility varies
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official funding page checked; individual opportunities define eligible
+      applicants and partners.
+  - provider_id: EU-EC-RESEARCH
+    provider_name: European Commission Research and Innovation
+    country: European Union
+    state: null
+    provider_type: supranational public research funding body
+    official_homepage: https://research-and-innovation.ec.europa.eu/
+    official_funding_page: https://research-and-innovation.ec.europa.eu/funding_en
+    discovery_method: Official research funding page and linked EU Funding & Tenders
+      Portal.
+    supported_funding_types:
+    - grants
+    - fellowships
+    - research_collaboration
+    eligibility_geography: EU and associated countries; some calls permit international
+      partners
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official Commission funding page checked; programme and country eligibility
+      vary by call.
+  - provider_id: JP-JSPS
+    provider_name: Japan Society for the Promotion of Science
+    country: Japan
+    state: null
+    provider_type: national research funding agency
+    official_homepage: https://www.jsps.go.jp/english/index.html
+    official_funding_page: https://www.jsps.go.jp/english/e-programs/
+    discovery_method: Official JSPS programs and funding opportunities pages.
+    supported_funding_types:
+    - grants
+    - fellowships
+    - research_collaboration
+    eligibility_geography: Japan and eligible international researchers or partners,
+      depending on programme
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official JSPS homepage and programs listing checked; individual program
+      rules apply.
+  - provider_id: GB-WELLCOME
+    provider_name: Wellcome
+    country: United Kingdom
+    state: null
+    provider_type: charitable research foundation
+    official_homepage: https://wellcome.org/
+    official_funding_page: https://wellcome.org/research-funding/schemes
+    discovery_method: Official Wellcome research funding schemes directory.
+    supported_funding_types:
+    - grants
+    - fellowships
+    - research_collaboration
+    eligibility_geography: United Kingdom and eligible international institutions;
+      varies by scheme
+    verification_status: verified
+    last_verified: '2026-12-05'
+    notes: Official funding directory checked; eligibility and application status
+      are scheme-specific.

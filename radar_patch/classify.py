@@ -3,9 +3,14 @@ import re
 from dataclasses import dataclass
 
 STRONG = re.compile(
-    r"(call for (proposals?|applications?|nominations?)|invites? (applications?|proposals?)|"
-    r"applications? (are |is )?invited|expression of interest|last date (for|of|to)|"
-    r"closing date|submission deadline|apply (by|before)|submit (your )?(application|proposal))", re.I)
+    r"(call for (proposals?|applications?|nominations?)|"
+    r"invites? (applications?|proposals?)|"
+    r"applications? (are |is )?invited|"
+    r"invited to submit (a |an )?(letter of intent|loi|concept note|proposals?|applications?)|"
+    r"(letter of intent|loi) (is |are )?invited|"
+    r"expression of interest|last date (for|of|to)|"
+    r"closing date|submission deadline|apply (by|before)|"
+    r"submit (your )?(application|proposal))", re.I)
 GUIDE = re.compile(
     r"(guidelines?|\bfaqs?\b|user manual|manual|terms and conditions|annual report|"
     r"how to apply|\bsop\b|template|checklist|privacy policy|frequently asked questions|"

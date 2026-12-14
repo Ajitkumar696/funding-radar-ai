@@ -211,7 +211,11 @@ def test_phase77_runner_uses_all_configured_providers_and_global_five_call_budge
     monkeypatch.setattr(live_collection, "_run_batch", fake_run)
     result = live_collection.run_quality_improvement(tmp_path / "offline.sqlite3", extraction_budget=5)
     assert result == {"batch": "all_configured"}
-    assert captured["provider_ids"] == {p["provider_id"] for p in registered_providers()}
+    assert captured["provider_ids"] == {
+        p["provider_id"] for p in registered_providers()
+        if p.get("verification_status") == "verified"
+    }
+    assert "IN-NAT-ICAR" not in captured["provider_ids"]
     assert captured["max_pages_per_provider"] == 3
     assert captured["max_extractions"] == 5
     assert captured["groq_max_retries"] == 0

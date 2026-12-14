@@ -1,4 +1,6 @@
-from __future__ import annotations
+﻿from __future__ import annotations
+
+from services import tls as _tls
 
 import json
 import logging
@@ -15,7 +17,7 @@ from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent / ".env", override=True)
 
 """Phase 7: Funding Radar orchestration."""
 
@@ -653,7 +655,7 @@ def _run_pipeline(db_path=DEFAULT_DB_PATH, max_pages_per_provider: int = 3,
               "groq_usage": extractor.usage,
               "groq_usage_metadata_status": "available" if extractor.usage_metadata_available else "unavailable",
               "providers": provider_stats}
-    logging.info("Phase 2–7 counts: %s", counts)
+    logging.info("Phase 2â€“7 counts: %s", counts)
     error_file = diagnostics_path or (ROOT / "data" / "pipeline_runs" / f"{run_id}-diagnostics.json")
     diagnostic_failure = write_diagnostics(error_file, skipped, failures,
                                             list(getattr(scraper, "rejected", [])),

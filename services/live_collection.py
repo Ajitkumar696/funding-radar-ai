@@ -1,5 +1,7 @@
-"""Controlled Batch 1 live collection; deliberately has no notification path."""
+﻿"""Controlled Batch 1 live collection; deliberately has no notification path."""
 from __future__ import annotations
+
+from services import tls as _tls
 
 import json
 import time
@@ -363,15 +365,25 @@ def _write_new_json(prefix: str, payload: Any) -> Path:
     return path
 
 
+def _is_automatically_collectible(provider: dict[str, Any]) -> bool:
+    """Only verified providers may enter automated collection."""
+    return str(provider.get("verification_status", "")).strip().lower() == "verified"
+
+
 def _run_batch(batch_name: str, artifact_prefix: str, db_path=DEFAULT_DB_PATH,
                max_pages_per_provider: int = 3, max_extractions: int = 5,
                rate_limit_seconds: float = 1.0, groq_max_retries: int = 3,
                provider_ids: set[str] | None = None) -> dict[str, Any]:
-    """Run one bounded live pass over exactly one registry batch."""
+    """Run one bounded live pass over verified providers in one registry batch."""
     load_dotenv(ROOT / ".env")
-    providers = [p for p in registered_providers(REGISTRY_FILE)
-                 if (provider_ids is not None and p["provider_id"] in provider_ids)
-                 or (provider_ids is None and p.get("batch") == batch_name)]
+    providers = [
+        p for p in registered_providers(REGISTRY_FILE)
+        if _is_automatically_collectible(p)
+        and (
+            (provider_ids is not None and p["provider_id"] in provider_ids)
+            or (provider_ids is None and p.get("batch") == batch_name)
+        )
+    ]
     with closing(connect(db_path)) as adapter_con:
         initialize_adapter(adapter_con)
     session = RobotsRateLimitedSession(delay_seconds=rate_limit_seconds)
@@ -507,7 +519,10 @@ def run_quality_improvement(db_path=DEFAULT_DB_PATH, rate_limit_seconds: float =
     """Run Phase 7.7 once across all configured providers, without notifications."""
     if not 0 <= extraction_budget <= 5:
         raise ValueError("Phase 7.7 extraction_budget must be between 0 and 5")
-    providers = registered_providers(REGISTRY_FILE)
+    providers = [
+        p for p in registered_providers(REGISTRY_FILE)
+        if _is_automatically_collectible(p)
+    ]
     return _run_batch("all_configured", "phase77_quality_improvement", db_path,
                       max_pages_per_provider=3, max_extractions=extraction_budget,
                       rate_limit_seconds=rate_limit_seconds, groq_max_retries=0,

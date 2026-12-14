@@ -165,17 +165,54 @@ def _evidence(candidate: ScrapedCandidate) -> dict[str, str | None]:
         status = "open"
     else:
         status = "unknown"
+    # DBT eProMIS listing rows contain authoritative, explicitly labelled
+    # dates and status. Prefer those over dates elsewhere in the attached PDF.
     url = candidate.official_source_url
+    is_dbt = candidate.agency.strip().lower() == "dbt"
+    evidence_url = candidate.source_page_url if is_dbt else candidate.official_source_url
+
+    if is_dbt:
+        close_match = re.search(
+            r"(?im)^\s*Close Date\s*:\s*(\d{2}/\d{2}/\d{4}|\d{4}-\d{2}-\d{2})",
+            text,
+        )
+        if close_match:
+            raw_close_date = close_match.group(1)
+            try:
+                date_format = (
+                    "%d/%m/%Y"
+                    if "/" in raw_close_date
+                    else "%Y-%m-%d"
+                )
+                deadline_value = datetime.strptime(
+                    raw_close_date, date_format
+                ).date().isoformat()
+                deadline_evidence = f"Close Date: {raw_close_date}"
+            except ValueError:
+                pass
+
+        status_match = re.search(
+            r"(?im)^\s*Status\s*:\s*(Open|Closed|Withdrawn)\s*$",
+            text,
+        )
+        if status_match:
+            status = status_match.group(1).lower()
+            status_evidence = f"Status: {status_match.group(1)}"
+        else:
+            status_evidence = None
+    else:
+        status_evidence = status if status != "unknown" else None
+
     return {
         "deadline": deadline_value,
         "date_evidence": deadline_evidence,
         "status": status,
-        "status_evidence": status if status != "unknown" else None,
+        "status_evidence": status_evidence,
         "title_evidence_url": url,
-        "deadline_evidence_url": url if deadline else None,
+        "deadline_evidence_url": evidence_url if deadline_value else None,
         "eligibility_evidence_url": url if eligibility else None,
         "funding_amount_evidence_url": url if funding_amount else None,
-        "status_evidence_url": url if status != "unknown" else None,
+        "status_evidence_url": evidence_url if status_evidence else None,
     }
 
 
@@ -210,7 +247,13 @@ def classify_page(provider_id: str, url: str, title: str = "", text: str = "") -
         return "irrelevant"
     is_csir_call = provider_id == "IN-NAT-CSIR" and any(
         marker in path for marker in ("call-for-proposals/", "call-proposals-", "call-for-proposals-"))
-    if "news" in path and not is_csir_call:
+    is_dbt_announcement_pdf = (
+        provider_id == "IN-NAT-DBT"
+        and parts.netloc.lower() == "dbtepromis.nic.in"
+        and path.startswith("/documents/attach/")
+        and path.endswith(".pdf")
+    )
+    if "news" in path and not is_csir_call and not is_dbt_announcement_pdf:
         return "irrelevant"
     if title_text.strip() in {"about us", "publications", "site map", "sitemap", "home"}:
         return "irrelevant"
@@ -311,6 +354,7 @@ def enrich_candidate(provider: dict[str, Any], candidate: ScrapedCandidate,
                                                 candidate.title, candidate.source_text),
     }
     extracted = _evidence(candidate)
+    # Missing extractor values must never erase valid scraper metadata.
     record.update(extracted)
     record["title_evidence"] = candidate.title
     record["summary_evidence"] = candidate.summary or None

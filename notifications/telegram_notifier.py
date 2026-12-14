@@ -1,6 +1,8 @@
 """Phase 5: Telegram delivery with SQLite delivery tracking."""
 from __future__ import annotations
 import os, requests
+from pathlib import Path
+from dotenv import load_dotenv
 from urllib.parse import urlsplit
 from storage.database import DEFAULT_DB_PATH, set_notification_status
 from models.opportunity import NotificationStatus
@@ -11,6 +13,8 @@ class TelegramDeliveryUncertain(RuntimeError):
 
 class TelegramNotifier:
     def __init__(self, token=None, chat_id=None, db_path=DEFAULT_DB_PATH, session=None):
+        env_file = Path(__file__).resolve().parents[1] / ".env"
+        load_dotenv(env_file, override=True)
         self.token = token or os.getenv("TELEGRAM_BOT_TOKEN")
         self.chat_id = chat_id or os.getenv("TELEGRAM_CHAT_ID")
         self.db_path = db_path
