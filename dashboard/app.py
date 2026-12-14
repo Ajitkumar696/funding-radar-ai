@@ -67,7 +67,7 @@ def _run_scheduled_pipeline():
     return run_pipeline(
         max_pages_per_provider=3,
         max_groq_calls=5,
-        send_notifications=True,
+        send_notifications=False,
     )
 
 
