@@ -41,7 +41,6 @@ def robots_can_fetch(parser, useragent, url):
 
     parts = urlsplit(url)
     resource = urlunsplit(("", "", parts.path or "/", parts.query, ""))
-    resource = rp.normalize_path(resource)
     matches = []
     for rule in rules:
         pattern = rule.path

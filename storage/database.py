@@ -380,6 +380,15 @@ class PostgresCursor:
         )
         return [self._convert(row) for row in rows]
 
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        row = self.fetchone()
+        if row is None:
+            raise StopIteration
+        return row
+
     def close(self):
         self._cursor.close()
 
