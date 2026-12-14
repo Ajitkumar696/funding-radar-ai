@@ -1,8 +1,13 @@
-"""Persistent, fail-closed provider retry scheduling."""
+
+"""Persistent, fail-closed provider retry scheduling.
+
+Uses the shared SQLite/PostgreSQL database adapter.
+"""
 import re
-import sqlite3
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
+
+from storage.database import connect
 
 
 def _now():
@@ -14,9 +19,7 @@ def _iso(value):
 
 
 def initialize_provider_health(db_path):
-    path = Path(db_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(str(path), timeout=30) as con:
+    with closing(connect(db_path)) as con:
         con.execute("""
             CREATE TABLE IF NOT EXISTS provider_health (
                 provider_id TEXT PRIMARY KEY,
@@ -32,6 +35,7 @@ def initialize_provider_health(db_path):
             CREATE INDEX IF NOT EXISTS idx_provider_health_retry
             ON provider_health(retry_after)
         """)
+        con.commit()
 
 
 def classify_failure(error):
@@ -57,8 +61,7 @@ def classify_failure(error):
 
 def active_cooldown(db_path, provider_id):
     now = _iso(_now())
-    with sqlite3.connect(str(db_path), timeout=30) as con:
-        con.row_factory = sqlite3.Row
+    with closing(connect(db_path)) as con:
         row = con.execute("""
             SELECT provider_id, failure_class, last_error, failed_at,
                    retry_after, consecutive_failures
@@ -77,13 +80,29 @@ def record_provider_failure(db_path, provider_id, origin, error):
     now = _now()
     now_text = _iso(now)
 
-    with sqlite3.connect(str(db_path), timeout=30) as con:
-        row = con.execute("""
-            SELECT consecutive_failures FROM provider_health
-            WHERE provider_id=?
-        """, (provider_id,)).fetchone()
+    with closing(connect(db_path)) as con:
+        # Lock the existing provider row on PostgreSQL to avoid concurrent
+        # failures overwriting each other's backoff count.
+        from storage.database import PostgresConnection
 
-        count = (int(row[0]) if row else 0) + 1
+        if isinstance(con, PostgresConnection):
+            con.execute("BEGIN")
+            row = con.execute("""
+                SELECT consecutive_failures
+                FROM provider_health
+                WHERE provider_id=?
+                FOR UPDATE
+            """, (provider_id,)).fetchone()
+        else:
+            row = con.execute("""
+                SELECT consecutive_failures
+                FROM provider_health
+                WHERE provider_id=?
+            """, (provider_id,)).fetchone()
+
+        count = (int(row["consecutive_failures"] if isinstance(row, dict)
+                     else row[0]) if row else 0) + 1
+
         # Bounded exponential backoff; never more than 72 hours.
         hours = min(base_hours * (2 ** min(count - 1, 5)), 72)
         retry_text = _iso(now + timedelta(hours=hours))
@@ -104,13 +123,15 @@ def record_provider_failure(db_path, provider_id, origin, error):
             provider_id, origin, failure_class, str(error)[:1000],
             now_text, retry_text, count
         ))
+        con.commit()
 
     return True
 
 
 def record_provider_success(db_path, provider_id):
-    with sqlite3.connect(str(db_path), timeout=30) as con:
+    with closing(connect(db_path)) as con:
         con.execute(
             "DELETE FROM provider_health WHERE provider_id=?",
             (provider_id,)
         )
+        con.commit()

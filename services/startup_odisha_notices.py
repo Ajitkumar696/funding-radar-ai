@@ -175,8 +175,9 @@ def persist_notices(con, notices: list[dict]) -> int:
 
         review_url = item["attachment_url"] or item["source_page_url"]
         con.execute("""
-            INSERT OR IGNORE INTO fr_review_queue(url, reason, provider)
-            VALUES (?, ?, ?)
+            INSERT INTO fr_review_queue(url, reason, provider)
+             VALUES (?, ?, ?)
+              ON CONFLICT(url, reason) DO NOTHING
         """, (review_url, REVIEW_REASON, PROVIDER_ID))
 
     con.commit()

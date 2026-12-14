@@ -18,7 +18,7 @@ from dotenv import load_dotenv
 
 from radar_patch import pipeline as v22_pipeline
 from services.change_tracker import ChangeTracker
-from storage.database import DEFAULT_DB_PATH, connect
+from storage.database import DEFAULT_DB_PATH, connect, table_exists
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
@@ -30,7 +30,7 @@ _trigger_status = {"state": "idle", "error": None}
 
 
 def _has_table(con, table: str) -> bool:
-    return con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone() is not None
+    return table_exists(con, table)
 
 
 def _sanitize_monitoring_value(value, key=""):
@@ -142,25 +142,35 @@ def pipeline_monitoring():
     latest_success = next((run for run in runs if run.get("outcome") == "completed"), None)
     latest_failure = next((run for run in runs if run.get("outcome") in {"failed", "interrupted", "completed_with_errors"}), None)
     delivery_counts = None
-    if Path(DB_PATH).is_file():
-        try:
-            with closing(connect(DB_PATH)) as con:
-                if _has_table(con, "notification_deliveries"):
-                    row = con.execute("""SELECT
-                        SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) pending,
-                        SUM(CASE WHEN status='failed' AND error_message NOT LIKE 'UNCERTAIN_DELIVERY:%' THEN 1 ELSE 0 END) failed,
-                        SUM(CASE WHEN status='failed' AND error_message LIKE 'UNCERTAIN_DELIVERY:%' THEN 1 ELSE 0 END) uncertain
-                        FROM notification_deliveries WHERE channel='telegram'""").fetchone()
-                    delivery_counts = {key: int(row[key] or 0) for key in ("pending", "failed", "uncertain")}
-        except Exception:
-            pending = None
+    try:
+        # DB_PATH may be a local SQLite path OR a PostgreSQL connection URL.
+        with closing(connect(DB_PATH)) as con:
+            if _has_table(con, "notification_deliveries"):
+                row = con.execute("""SELECT
+                    SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) pending,
+                    SUM(CASE WHEN status='failed' AND error_message NOT LIKE 'UNCERTAIN_DELIVERY:%' THEN 1 ELSE 0 END) failed,
+                    SUM(CASE WHEN status='failed' AND error_message LIKE 'UNCERTAIN_DELIVERY:%' THEN 1 ELSE 0 END) uncertain
+                    FROM notification_deliveries WHERE channel='telegram'""").fetchone()
+                delivery_counts = {
+                    key: int(row[key] or 0)
+                    for key in ("pending", "failed", "uncertain")
+                }
+    except Exception:
+        delivery_counts = None
     latest = runs[0] if runs else None
     diagnostics = None
     if latest:
         diag_path = run_dir / f"{latest['run_id']}-diagnostics.json"
         try: diagnostics = json.loads(diag_path.read_text(encoding="utf-8"))
         except (OSError, ValueError): pass
-    return {"pipeline_status": "unknown" if latest is None else latest.get("outcome", "unknown"),
+    trigger_state = _trigger_status.get("state", "idle")
+    effective_status = (
+        trigger_state
+        if trigger_state in {"queued", "running", "failed"}
+        else ("unknown" if latest is None else latest.get("outcome", "unknown"))
+    )
+    return {"pipeline_status": effective_status,
+            "trigger_state": trigger_state,
             "last_run": _sanitize_monitoring_value(latest),
             "last_successful_run": _sanitize_monitoring_value(latest_success),
             "last_failed_run": _sanitize_monitoring_value(latest_failure),
@@ -416,9 +426,10 @@ def send_run_report(
                 )
             """)
             cursor = con.execute("""
-                INSERT OR IGNORE INTO run_report_deliveries
+                INSERT INTO run_report_deliveries
                 (run_id, status, created_at, updated_at)
                 VALUES (?, 'sending', ?, ?)
+                ON CONFLICT(run_id) DO NOTHING
             """, (run_id, now, now))
             con.commit()
             claimed = cursor.rowcount == 1

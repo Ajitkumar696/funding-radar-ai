@@ -8,7 +8,11 @@ except ImportError:  # compatibility with the adapter's original flat imports
     from provider_meta import match_programme, provider_matches, allowed_hosts_for
 
 def queue(con, url, reason, provider=None):
-    con.execute("INSERT OR IGNORE INTO fr_review_queue(url,reason,provider) VALUES(?,?,?)", (url, reason, provider))
+    con.execute("""
+        INSERT INTO fr_review_queue(url,reason,provider)
+        VALUES(?,?,?)
+        ON CONFLICT(url,reason) DO NOTHING
+    """, (url, reason, provider))
     con.commit()
 
 def preflight(con, gate, provider, listing_url, url, extra_hosts=()):
@@ -59,11 +63,16 @@ def process_page(con, *, provider, url, title, text, canonical_key, llm, run_id=
                    last_verified_at=excluded.last_verified_at,needs_review=excluded.needs_review""",
                 (canonical_key, provider, pid, "individual_call", st.status, st.reason, st.effective_deadline,
                  datetime.now().isoformat(timespec="seconds"), rec["needs_review"]))
-    for f in X.FIELDS:                      # title included; upsert => no duplicates on re-extraction
-        if rec.get(f):
-            con.execute("""INSERT INTO fr_evidence(opportunity_key,field,value,quote) VALUES(?,?,?,?)
-                           ON CONFLICT(opportunity_key,field) DO UPDATE SET value=excluded.value,quote=excluded.quote""",
-                        (canonical_key, f, rec[f], rec.get(f + "_quote")))
+    for f in X.FIELDS:
+        value = rec.get(f)
+        quote = rec.get(f + "_quote")
+        if value and quote:
+            con.execute("""
+                INSERT INTO fr_evidence(opportunity_key,field,value,quote)
+                VALUES(?,?,?,?)
+                ON CONFLICT(opportunity_key,field) DO UPDATE
+                SET value=excluded.value, quote=excluded.quote
+            """, (canonical_key, f, value, quote))
     if st.effective_deadline and rec.get("effective_deadline_quote"):
         con.execute("""INSERT INTO fr_evidence(opportunity_key,field,value,quote) VALUES(?,?,?,?)
                        ON CONFLICT(opportunity_key,field) DO UPDATE SET value=excluded.value,quote=excluded.quote""",

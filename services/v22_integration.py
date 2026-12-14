@@ -11,7 +11,7 @@ from radar_patch import migrate, pipeline
 from radar_patch import classify as page_classifier
 from radar_patch.provider_meta import META, provider_matches
 from services.change_tracker import ChangeTracker
-from storage.database import connect
+from storage.database import connect, table_exists
 
 
 def initialize_adapter(con) -> None:
@@ -154,7 +154,7 @@ def process_candidate(con, tracker: ChangeTracker, provider: dict[str, Any],
     # Capture previous adapter evidence before process_page refreshes it. This
     # lets the canonical tracker compare changes without adding database columns.
     previous_evidence = {}
-    if con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='fr_evidence'").fetchone():
+    if table_exists(con, "fr_evidence"):
         previous_evidence = {row["field"]: row["value"] for row in con.execute(
             "SELECT field,value FROM fr_evidence WHERE opportunity_key=? "
             "AND field IN ('application_url','amount_text')", (canonical,))}
