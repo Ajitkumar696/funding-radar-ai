@@ -1,4 +1,4 @@
-﻿"""Read-only dashboard/API for existing Funding Radar and V2.2 data."""
+"""Read-only dashboard/API for existing Funding Radar and V2.2 data."""
 from __future__ import annotations
 
 import os
@@ -6,6 +6,7 @@ import json
 import re
 import secrets
 import logging
+import traceback
 import threading
 from datetime import date, datetime, timezone
 from contextlib import closing
@@ -72,9 +73,12 @@ def _run_triggered_pipeline():
     _trigger_status.update(state="running", error=None)
     try:
         _run_scheduled_pipeline()
-    except Exception as exc:
-        logging.error("Queued Funding Radar pipeline execution failed (%s)", type(exc).__name__)
-        _trigger_status.update(state="failed", error="Pipeline execution failed; inspect run diagnostics.")
+    except Exception:
+        logging.error(
+            "Queued Funding Radar pipeline execution failed:\n%s",
+            traceback.format_exc(),
+        )
+        _trigger_status.update(state="failed", error="Pipeline execution failed; inspect server logs.")
     else:
         _trigger_status.update(state="idle", error=None)
     finally:
