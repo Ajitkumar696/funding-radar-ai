@@ -5,7 +5,6 @@ import logging
 import os
 import time
 import uuid
-import msvcrt
 import argparse
 import hashlib
 from datetime import datetime, timezone
@@ -54,26 +53,63 @@ class PipelineAlreadyRunning(RuntimeError):
 
 
 class WindowsRunLock:
-    """Process-wide non-blocking lock; Windows releases it if the process exits."""
-    def __init__(self, path: Path): self.path, self.handle = path, None
+    """Cross-platform, process-wide, non-blocking pipeline lock."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.handle = None
+        self._windows = os.name == "nt"
+
     def __enter__(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.handle = self.path.open("a+b")
-        self.handle.seek(0, os.SEEK_END)
-        if self.handle.tell() == 0:
-            self.handle.write(b"0"); self.handle.flush()
-        self.handle.seek(0)
-        try: msvcrt.locking(self.handle.fileno(), msvcrt.LK_NBLCK, 1)
-        except OSError as exc:
-            self.handle.close(); self.handle = None
-            raise PipelineAlreadyRunning("Funding Radar pipeline is already running") from exc
-        return self
+
+        try:
+            self.handle.seek(0, os.SEEK_END)
+            if self.handle.tell() == 0:
+                self.handle.write(b"0")
+                self.handle.flush()
+
+            self.handle.seek(0)
+
+            if self._windows:
+                import msvcrt
+                msvcrt.locking(
+                    self.handle.fileno(), msvcrt.LK_NBLCK, 1
+                )
+            else:
+                import fcntl
+                fcntl.flock(
+                    self.handle.fileno(),
+                    fcntl.LOCK_EX | fcntl.LOCK_NB,
+                )
+
+            return self
+
+        except (OSError, ImportError) as exc:
+            self.handle.close()
+            self.handle = None
+            raise PipelineAlreadyRunning(
+                "Funding Radar pipeline is already running"
+            ) from exc
+
     def __exit__(self, *_):
         if self.handle:
             try:
-                self.handle.seek(0); msvcrt.locking(self.handle.fileno(), msvcrt.LK_UNLCK, 1)
+                self.handle.seek(0)
+                if self._windows:
+                    import msvcrt
+                    msvcrt.locking(
+                        self.handle.fileno(), msvcrt.LK_UNLCK, 1
+                    )
+                else:
+                    import fcntl
+                    fcntl.flock(
+                        self.handle.fileno(), fcntl.LOCK_UN
+                    )
             finally:
                 self.handle.close()
+                self.handle = None
 
 
 def _write_run_state(path: Path, state: dict[str, Any]) -> None:

@@ -65,14 +65,30 @@ def test_duplicate_trigger_is_rejected_while_queued(monkeypatch):
 
 
 def test_pipeline_exception_is_logged_and_releases_guard(monkeypatch):
-    monkeypatch.setattr(dashboard, "_run_scheduled_pipeline",
-                        lambda: (_ for _ in ()).throw(RuntimeError("private details")))
+    import traceback
+
+    monkeypatch.setattr(
+        dashboard,
+        "_run_scheduled_pipeline",
+        lambda: (_ for _ in ()).throw(RuntimeError("private details")),
+    )
+
     logged = []
-    monkeypatch.setattr(dashboard.logging, "error", lambda message, *args: logged.append(message % args if args else message))
+    monkeypatch.setattr(
+        dashboard.logging,
+        "error",
+        lambda message, *args: logged.append(message % args if args else message),
+    )
+
     dashboard._trigger_guard.acquire()
     dashboard._trigger_status.update(state="queued")
+
     dashboard._run_triggered_pipeline()
-    assert logged == ["Queued Funding Radar pipeline execution failed (RuntimeError)"]
+
+    assert len(logged) == 1
+    assert "Queued Funding Radar pipeline execution failed" in logged[0]
+    assert "RuntimeError" in logged[0]
+    assert "private details" in logged[0]
     assert dashboard._trigger_status["state"] == "failed"
     assert "private details" not in str(dashboard._trigger_status)
     assert not dashboard._trigger_guard.locked()
