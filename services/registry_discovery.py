@@ -232,23 +232,14 @@ def classify_page(provider_id: str, url: str, title: str = "", text: str = "") -
         return "guidance_page"
     if provider_id == "IN-NAT-DBT" and path == "/staticresults.htm":
         return "irrelevant"
-    # DBT-CTEP is a standing support programme, not an active-call feed.
-    # Its application, guidance and committee-results pages must not become alerts.
-    if provider_id == "IN-NAT-DBT" and path in {
-        "/staticapply.htm",
-        "/staticguidelines.htm",
-        "/staticconferenceguidelines.htm",
-        "/statictravelguidelines.htm",
-        "/staticexhibitionguidelines.htm",
-        "/staticlectureguidelines.htm",
-    }:
-        return "guidance_page"
-    if provider_id == "IN-NAT-DBT" and path == "/staticresults.htm":
-        return "irrelevant"
     if provider_id == "IN-NAT-ICAR" and path.lower().rstrip("/") == "/en/circulars-data":
         return "listing_page"
     if provider_id == "IN-OD-STARTUP-ODISHA" and path.lower().rstrip("/") == "/startup-incentives":
         return "programme_page"
+    # Startup Odisha notices are a discovery feed, not funding opportunities.
+    # The dedicated notice collector stores them separately for manual review.
+    if provider_id == "IN-OD-STARTUP-ODISHA" and path.lower().rstrip("/") == "/startup-notifications":
+        return "listing_page"
     if provider_id == "IN-OD-STARTUP-ODISHA" and path.lower().rstrip("/") == "/all-schemes":
         return "listing_page"
     if provider_id == "IN-OD-STARTUP-ODISHA" and path.lower().rstrip("/") == "/startup-guidelines":

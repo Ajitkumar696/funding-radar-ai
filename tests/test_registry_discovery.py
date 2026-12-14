@@ -656,3 +656,34 @@ def test_funding_types_require_opportunity_evidence(title, summary, source_text,
     }
 
     assert _funding_types(provider, candidate) == expected
+
+
+@pytest.mark.parametrize("url", [
+    "https://startupodisha.gov.in/startup-notifications/",
+    "https://startupodisha.gov.in/startup-notifications",
+])
+def test_startup_odisha_notifications_are_listing_pages(url):
+    assert classify_page(
+        "IN-OD-STARTUP-ODISHA",
+        url,
+        "Startup Notifications",
+        "Official notices and announcements",
+    ) == "listing_page"
+
+
+def test_startup_odisha_incentives_remain_programme_page():
+    assert classify_page(
+        "IN-OD-STARTUP-ODISHA",
+        "https://startupodisha.gov.in/startup-incentives/",
+        "Startup Incentives / Funding",
+        "Startup incentives and funding programmes",
+    ) == "programme_page"
+
+
+def test_startup_odisha_guidelines_remain_programme_page():
+    assert classify_page(
+        "IN-OD-STARTUP-ODISHA",
+        "https://startupodisha.gov.in/startup-guidelines/",
+        "Startup Guidelines",
+        "Guidelines for startups",
+    ) == "programme_page"
